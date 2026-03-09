@@ -1,0 +1,95 @@
+BugHuntEngine v1.0.0 — CHEAT SHEET
+====================================
+ATLAS (Team Brain) | Logan Smith / Metaphy LLC
+
+THE 6 PHASES
+============
+Phase 1: COVERAGE PLAN   — Generate SEARCH_COVERAGE_PLAN before investigating
+Phase 2: TOOL GAP CHECK  — Query ToolRegistry, post gaps to Synapse
+Phase 3: THE HUNT        — 6 parallel SubAgentForge hunters (one per area)
+Phase 4: ROOT CAUSE      — 5-Why analysis per bug (min 3 levels)
+Phase 5: BUG REPORT      — Auto-generate mandated BUG_HUNT_REPORT template
+Phase 6: VERIFICATION    — Verify every fix before closing
+
+QUICK COMMANDS
+==============
+FULL HUNT:
+  python bughuntengine.py hunt --target "System" --symptom "error description"
+
+PLAN ONLY (Phase 1):
+  python bughuntengine.py plan --target "System" --symptom "error"
+
+ADD BUG (after Phase 3):
+  python bughuntengine.py add-bug --session-id <sid> --severity HIGH --location "file.py:42" --symptom "..."
+
+5-WHY ANALYSIS (Phase 4):
+  python bughuntengine.py analyze --session-id <sid> --bug-id BH-001 \
+    --why-1 "immediate" --why-2 "deeper" --why-3 "structural" --root-cause "the fix target"
+
+DOCUMENT FIX:
+  python bughuntengine.py update-fix --session-id <sid> --bug-id BH-001 --fix "..."
+
+GET VERIFY COMMANDS (Phase 6):
+  python bughuntengine.py verify --session-id <sid> --bug-id BH-001
+
+MARK VERIFIED:
+  python bughuntengine.py mark-verified --session-id <sid> --bug-id BH-001 --status VERIFIED
+
+REGENERATE REPORT:
+  python bughuntengine.py report --session-id <sid>
+
+SESSION STATUS:
+  python bughuntengine.py status --session-id <sid>
+
+LIST ALL SESSIONS:
+  python bughuntengine.py list [--status OPEN|CLOSED]
+
+MARK PHASE COMPLETE:
+  python bughuntengine.py complete-phase --session-id <sid> --phase 3
+
+SEVERITY LEVELS
+===============
+CRITICAL — System broken, blocking all use
+HIGH     — Major feature broken, workaround possible
+MEDIUM   — Functionality impaired, minor impact
+LOW      — Minor issue, cosmetic, no functional impact
+
+EXAMINATION AREAS (Phase 3)
+============================
+docs      — Documentation: inaccurate docs, wrong examples, outdated instructions
+code      — Code: logic errors, edge cases, unhandled exceptions
+variables — Variables: wrong values/types, missing env vars, stale cache
+config    — Configuration: missing keys, wrong settings, API key issues
+deps      — Dependencies: version mismatches, missing packages
+database  — Database: stale data, schema issues, constraint violations
+
+5-WHY RULES
+===========
+- MINIMUM 3 Why levels (will reject with < 3)
+- Root cause CANNOT be empty
+- Fix ROOT CAUSES, not symptoms
+- Why depth 3-5 enforced
+
+PHASE BITMASK
+=============
+Phase 1 = 0x01  Phase 4 = 0x08
+Phase 2 = 0x02  Phase 5 = 0x10
+Phase 3 = 0x04  Phase 6 = 0x20
+ALL DONE = 0x3F
+
+ERROR MESSAGES
+==============
+"Session not found"   → run: bughuntengine list
+"Phase order error"   → run required phase first
+"Why depth error"     → need 3+ why levels + non-empty root cause
+"Bug not found"       → check bug ID with: bughuntengine status --session-id <sid>
+
+DB LOCATION
+===========
+~/.bughuntengine/bughunt.db
+
+FULL WORKFLOW
+=============
+hunt → add-bug → analyze → update-fix → verify → mark-verified → report
+
+"The bug that escapes today becomes the outage of tomorrow."
